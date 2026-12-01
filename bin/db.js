@@ -6,19 +6,22 @@ let connection = null; // This variable is 'closed over'
 function createDbConnection() {
     if (!connection) {
         connection = mysql.createConnection({
-            host: 'localhost',
-            user: 'root',
-            password: '12345',
-            database: 'cs208demo'
+            host: process.env.DB_HOST || 'localhost',
+            user: process.env.DB_USER || 'root',
+            password: process.env.DB_PASSWORD || '12345',
+            database: process.env.DB_NAME || 'cs208demo',
+            waitForConnections: true,
+            connectionLimit: 10,
+            queueLimit: 0,
         });
 
         connection.connect(err => {
             if (err) {
                 console.error('Error connecting to database:', err);
                 // Handle error appropriately, e.g., exit process
-            } else {
-                console.log('Database connected!');
-            }
+            } //else {
+                //console.log('Database connected!');
+            //}
         });
     }
     console.log('Using existing database connection');
@@ -42,7 +45,11 @@ function closeDbConnection() {
                 console.log('Database connection closed.');
                 connection = null; // Reset connection
             }
+            connection = null;
+            if (typeof callback === 'function') callback(err);
         });
+        }   else if (typeof callback === 'function') {
+            callback(null);
     }
 }
 
