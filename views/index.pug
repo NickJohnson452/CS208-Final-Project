@@ -1,23 +1,71 @@
 extends layout
 
 block content
-  h1= title
-  p Welcome to #{title}
-  ol
-  each val in todos
-    li
-      span= val.task + ' - '
-      if val.completed > 0
-        span Completed
-      else
-        span Not Completed
-      form(method='POST' action='/delete')
-        input(type='hidden', name='id', value=val.id)
-        button(type='submit') Delete
+  section.hero-banner.section-dark
+    .container.hero-grid
+      .hero-content
+        p.eyebrow Family-Owned Since 1992
+        h1.hero-script Downtown Donuts
+        p.hero-subtitle Handcrafted donuts baked fresh every morning, paired with locally roasted coffee in the heart of downtown.
+        .hero-actions
+          a.btn.btn-primary(href='/menu') Explore Our Menu
+          a.btn.btn-secondary(href='#order-online') Order Delivery
+      .hero-card
+        h2.card-eyebrow Today's Hours
+        p.hero-detail
+          strong Mon–Fri:
+          |  6:00 AM – 6:00 PM
+        p.hero-detail
+          strong Sat–Sun:
+          |  7:00 AM – 4:00 PM
+        hr.saffron-rule
+        p.hero-detail 123 Main Street, Downtown
+        p.hero-detail (555) 867-5309
 
-  hr
-  h2 Add a new task
-  form(method='POST' action='/create')
-    label(for='task') Task:
-    input(type='text', name='task', id='task', required)
-    button(type='submit') Create Task
+  section.page-section
+    .container
+      h2.section-heading Morning Favorites
+      hr.saffron-rule
+      p.section-lead Made from scratch before sunrise using classic recipes and real ingredients.
+      .card-grid.three-col
+        each item in featuredDonuts
+          article.menu-card
+            .menu-card-top
+              h3.menu-card-title= item.name
+              span.price-badge= item.price
+            p.menu-card-desc= item.description
+      .section-cta
+        a.btn.btn-outline-dark(href='/menu') View Full Menu & Drinks
+
+  section#order-online.page-section.section-dark
+    .container.order-banner
+      div
+        h2.section-heading Craving Donuts Delivered?
+        hr.saffron-rule
+        p.section-lead Skip the line or have a warm dozen delivered straight to your door through our delivery partners.
+      .order-buttons
+        a#order-ubereats.btn.btn-primary(href='https://www.ubereats.com', target='_blank', rel='noopener noreferrer') Order on UberEats
+        a#order-doordash.btn.btn-secondary(href='https://www.doordash.com', target='_blank', rel='noopener noreferrer') Order on DoorDash
+        a#order-grubhub.btn.btn-secondary(href='https://www.grubhub.com', target='_blank', rel='noopener noreferrer') Order on GrubHub
+
+//- block content
+//-   h1= title
+//-   p Welcome to #{title}
+//-   ol
+//-   each val in todos
+//-     li
+//-       span= val.task + ' - '
+//-       if val.completed > 0
+//-         span Completed
+//-       else
+//-         span Not Completed
+//-       form(method='POST' action='/delete')
+//-         input(type='hidden', name='id', value=val.id)
+//-         button(type='submit') Delete
+
+//-   hr
+//-   h2 Add a new task
+//-   form(method='POST' action='/create')
+//-     label(for='task') Task:
+//-     input(type='text', name='task', id='task', required)
+//-     button(type='submit') Create Task
