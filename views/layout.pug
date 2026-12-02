@@ -1,7 +1,90 @@
 doctype html
 html
+  //- head
+  //-   title= title
+  //-   link(rel='stylesheet', href='/stylesheets/style.css')
+  //- body
+  //-   block content
+  html(lang="en")
   head
-    title= title
-    link(rel='stylesheet', href='/stylesheets/style.css')
+    meta(charset="utf-8")
+    meta(name="viewport", content="width=device-width, initial-scale=1.0")
+    title= title ? `${title} | Downtown Donuts` : 'Downtown Donuts'
+    link(rel="preconnect", href="https://fonts.googleapis.com")
+    link(rel="preconnect", href="https://fonts.gstatic.com", crossorigin)
+    link(rel="stylesheet", href="https://fonts.googleapis.com/css2?family=Italianno&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap")
+    link(rel="stylesheet", href="/stylesheets/style.css")
   body
-    block content
+    a.skip-link(href="#main-content") Skip to main content
+
+    header.site-header(role="banner")
+      .container.header-inner
+        a.brand-logo.brand-logo--dark-bg(href="/", aria-label="Downtown Donuts Home")
+          svg.brand-mark(viewBox="0 0 120 64", width="72", height="38", aria-hidden="true")
+            path(d="M12 50 A48 48 0 0 1 108 50", fill="none", stroke="currentColor", stroke-width="4", stroke-linecap="round")
+            line(x1="8", y1="50", x2="36", y2="50", stroke="currentColor", stroke-width="2.5", stroke-linecap="round")
+            line(x1="84", y1="50", x2="112", y2="50", stroke="currentColor", stroke-width="2.5", stroke-linecap="round")
+            line(x1="44", y1="22", x2="50", y2="27", stroke="currentColor", stroke-width="2.5", stroke-linecap="round")
+            line(x1="72", y1="19", x2="68", y2="26", stroke="currentColor", stroke-width="2.5", stroke-linecap="round")
+            circle(cx="58", cy="14", r="2", fill="currentColor")
+            circle(cx="34", cy="34", r="2", fill="currentColor")
+            circle(cx="84", cy="33", r="2", fill="currentColor")
+            line(x1="56", y1="35", x2="63", y2="33", stroke="currentColor", stroke-width="2.5", stroke-linecap="round")
+          span.brand-text-group
+            span.brand-name Downtown Donuts
+            span.brand-tagline Since 1992
+
+        nav.site-nav(aria-label="Primary Navigation")
+          ul.nav-list
+            li
+              a.nav-link(href="/", class=(activePage === 'home' ? 'is-active' : '')) Home
+            li
+              a.nav-link(href="/menu", class=(activePage === 'menu' ? 'is-active' : '')) Menu
+            li
+              a.nav-link(href="/about", class=(activePage === 'about' ? 'is-active' : '')) About Us
+            li
+              a.nav-link(href="/comments", class=(activePage === 'comments' ? 'is-active' : '')) Comments
+
+    main#main-content.site-main(tabindex="-1")
+      block content
+
+    footer.site-footer(role="contentinfo")
+      .container.footer-grid
+        .footer-brand
+          a.brand-logo.brand-logo--dark-bg(href="/", aria-label="Downtown Donuts Home")
+            svg.brand-mark(viewBox="0 0 120 64", width="64", height="34", aria-hidden="true")
+              path(d="M12 50 A48 48 0 0 1 108 50", fill="none", stroke="currentColor", stroke-width="4", stroke-linecap="round")
+              line(x1="8", y1="50", x2="36", y2="50", stroke="currentColor", stroke-width="2.5", stroke-linecap="round")
+              line(x1="84", y1="50", x2="112", y2="50", stroke="currentColor", stroke-width="2.5", stroke-linecap="round")
+              line(x1="44", y1="22", x2="50", y2="27", stroke="currentColor", stroke-width="2.5", stroke-linecap="round")
+              line(x1="72", y1="19", x2="68", y2="26", stroke="currentColor", stroke-width="2.5", stroke-linecap="round")
+              circle(cx="58", cy="14", r="2", fill="currentColor")
+              circle(cx="34", cy="34", r="2", fill="currentColor")
+              circle(cx="84", cy="33", r="2", fill="currentColor")
+              line(x1="56", y1="35", x2="63", y2="33", stroke="currentColor", stroke-width="2.5", stroke-linecap="round")
+            span.brand-text-group
+              span.brand-name Downtown Donuts
+              span.brand-tagline Family-Owned Since 1992
+          p.footer-copy Cozy, handcrafted donuts and locally roasted coffee in the heart of downtown[cite: 2, 16, 17].
+
+        .footer-details
+          h2.footer-heading Hours & Visit
+          p Mon–Fri: 6:00 AM – 6:00 PM[cite: 16]
+          p Sat–Sun: 7:00 AM – 4:00 PM[cite: 16]
+          p 123 Main Street, Downtown[cite: 16]
+          p (555) 867-5309[cite: 16]
+
+        .footer-links
+          h2.footer-heading Order & Explore
+          ul.footer-list
+            li
+              a(href="https://www.ubereats.com", target="_blank", rel="noopener noreferrer") Order on UberEats
+            li
+              a(href="https://www.doordash.com", target="_blank", rel="noopener noreferrer") Order on DoorDash
+            li
+              a(href="https://www.grubhub.com", target="_blank", rel="noopener noreferrer") Order on GrubHub
+            li
+              a(href="/comments") Leave a Customer Comment
+
+      .container.footer-bottom
+        p © 2026 Downtown Donuts. All rights reserved.[cite: 16]
