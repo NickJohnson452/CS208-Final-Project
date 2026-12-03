@@ -1,0 +1,84 @@
+extends layout
+
+block content
+  section.page-header.section-dark
+    .container
+      p.eyebrow Handcrafted Fresh Every Morning
+      h1.section-heading Our Menu
+      hr.saffron-rule
+      p.section-lead From our 1992 Classic Glazed to slow-steeped cold brew and warm breakfast bites.
+      .hero-actions
+        a.btn.btn-primary(href='https://www.ubereats.com', target='_blank', rel='noopener noreferrer') UberEats
+        a.btn.btn-secondary(href='https://www.doordash.com', target='_blank', rel='noopener noreferrer') DoorDash
+        a.btn.btn-secondary(href='https://www.grubhub.com', target='_blank', rel='noopener noreferrer') GrubHub
+
+  section.page-section
+    .container
+      h2.section-heading Signature Donuts
+      hr.saffron-rule
+      .menu-list-grid
+        each donut in menu.donuts
+          article.menu-row
+            .menu-row-info
+              h3.menu-row-title= donut.name
+              p.menu-row-desc= donut.description
+            span.menu-row-price= donut.price
+
+      .callout-box
+        div
+          h3.callout-title Donut Holes — Mix and Match Flavors!
+          p.callout-desc Available in Glazed, Chocolate, or Cinnamon Sugar.
+        p.callout-price Half Dozen $4.50  |  Dozen $7.99
+
+  section.page-section.section-alt
+    .container
+      h2.section-heading Coffee
+      hr.saffron-rule
+      p.section-lead Locally roasted beans • Always fresh.
+      .table-wrapper
+        table.menu-table
+          caption Coffee sizes and pricing (Small, Medium, Large)
+          thead
+            tr
+              th(scope='col') Drink
+              th(scope='col') SM
+              th(scope='col') MD
+              th(scope='col') LG
+          tbody
+            each drink in menu.coffee
+              tr
+                td
+                  strong.table-item-name= drink.name
+                  span.table-item-desc= drink.description
+                td= drink.sm
+                td= drink.md
+                td= drink.lg
+
+      .callout-box
+        div
+          h3.callout-title Coffee Add-Ons
+          p.callout-desc Extra shot +$0.75 • Flavored syrup +$0.50 • Oat / Almond / Soy milk +$0.60 • Whipped cream +$0.50 • Cold foam +$0.75
+
+  section.page-section
+    .container.two-col-split
+      div
+        h2.section-heading Other Drinks
+        hr.saffron-rule
+        ul.simple-price-list
+          each item in menu.otherDrinks
+            li.simple-price-item
+              span= item.name
+              strong= item.price
+      div
+        h2.section-heading Breakfast Bites
+        hr.saffron-rule
+        ul.simple-price-list
+          each item in menu.breakfastBites
+            li.simple-price-item
+              span= item.name
+              strong= item.price
+
+      .callout-box.full-span
+        div
+          h3.callout-title Catering Available!
+          p.callout-desc Hosting an office breakfast or celebration? Call (555) 867-5309 or email catering@downtowndonuts.com.
