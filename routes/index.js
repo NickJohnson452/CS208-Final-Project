@@ -66,61 +66,152 @@ router.get('/about', (req, res) => {
   });
 });
 
+const COMMENTS_PER_PAGE = 10;
+
+/* GET Customer Comments Page */
+router.get('/comments', (req, res) => {
+  const requestedPage = parseInt(req.query.page, 10);
+  const currentPage = Number.isNaN(requestedPage) || requestedPage < 1 ? 1 : requestedPage;
+
+  if (!req.db || typeof req.db.query !== 'function') {
+    return res.status(500).render('comments', {
+      title: 'Comments',
+      activePage: 'comments',
+      comments: [],
+      currentPage: 1,
+      totalPages: 1,
+      totalComments: 0,
+      formData: { author_name: '', comment_text: '' },
+      errorMessage: 'Unable to connect to the comments database right now. Please try again shortly.',
+      successMessage: req.query.submitted === '1' ? 'Thank you! Your comment has been posted.' : null
+    });
+  }
+
+  req.db.query('SELECT COUNT(*) AS total FROM comments', (countErr, countRows) => {
+    if (countErr) {
+      console.error('Error counting comments:', countErr);
+      return res.status(500).render('comments', {
+        title: 'Comments',
+        activePage: 'comments',
+        comments: [],
+        currentPage: 1,
+        totalPages: 1,
+        totalComments: 0,
+        formData: { author_name: '', comment_text: '' },
+        errorMessage: 'We could not load comments from the database right now.',
+        successMessage: null
+      });
+    }
+
+    const totalComments = countRows && countRows[0] ? countRows[0].total : 0;
+    const totalPages = Math.max(1, Math.ceil(totalComments / COMMENTS_PER_PAGE));
+    const safePage = Math.min(currentPage, totalPages);
+    const offset = (safePage - 1) * COMMENTS_PER_PAGE;
+
+    req.db.query(
+      'SELECT id, author_name, comment_text, created_at FROM comments ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?',
+      [COMMENTS_PER_PAGE, offset],
+      (selectErr, rows) => {
+        if (selectErr) {
+          console.error('Error fetching comments:', selectErr);
+          return res.status(500).render('comments', {
+            title: 'Comments',
+            activePage: 'comments',
+            comments: [],
+            currentPage: 1,
+            totalPages: 1,
+            totalComments,
+            formData: { author_name: '', comment_text: '' },
+            errorMessage: 'We encountered a problem retrieving comments.',
+            successMessage: null
+          });
+        }
+
+        res.render('comments', {
+          title: 'Comments',
+          activePage: 'comments',
+          comments: rows || [],
+          currentPage: safePage,
+          totalPages,
+          totalComments,
+          formData: { author_name: '', comment_text: '' },
+          errorMessage: null,
+          successMessage: req.query.submitted === '1' ? 'Thank you! Your comment has been posted.' : null
+        });
+      }
+    );
+  });
+});
+
+/* POST New Customer Comment */
+router.post('/comments', (req, res) => {
+  const authorName = typeof req.body.author_name === 'string' ? req.body.author_name.trim() : '';
+  const commentText = typeof req.body.comment_text === 'string' ? req.body.comment_text.trim() : '';
+
+  if (!authorName || !commentText) {
+    return res.status(400).render('comments', {
+      title: 'Comments',
+      activePage: 'comments',
+      comments: [],
+      currentPage: 1,
+      totalPages: 1,
+      totalComments: 0,
+      formData: { author_name: authorName, comment_text: commentText },
+      errorMessage: 'Please enter both your name and a comment before submitting.',
+      successMessage: null
+    });
+  }
+
+  if (authorName.length > 80 || commentText.length > 500) {
+    return res.status(400).render('comments', {
+      title: 'Comments',
+      activePage: 'comments',
+      comments: [],
+      currentPage: 1,
+      totalPages: 1,
+      totalComments: 0,
+      formData: { author_name: authorName, comment_text: commentText },
+      errorMessage: 'Names must be 80 characters or fewer and comments must be 500 characters or fewer.',
+      successMessage: null
+    });
+  }
+
+  if (!req.db || typeof req.db.query !== 'function') {
+    return res.status(500).render('comments', {
+      title: 'Comments',
+      activePage: 'comments',
+      comments: [],
+      currentPage: 1,
+      totalPages: 1,
+      totalComments: 0,
+      formData: { author_name: authorName, comment_text: commentText },
+      errorMessage: 'Database connection unavailable. Please try again later.',
+      successMessage: null
+    });
+  }
+
+  req.db.query(
+    'INSERT INTO comments (author_name, comment_text) VALUES (?, ?)',
+    [authorName, commentText],
+    (insertErr) => {
+      if (insertErr) {
+        console.error('Error inserting comment:', insertErr);
+        return res.status(500).render('comments', {
+          title: 'Comments',
+          activePage: 'comments',
+          comments: [],
+          currentPage: 1,
+          totalPages: 1,
+          totalComments: 0,
+          formData: { author_name: authorName, comment_text: commentText },
+          errorMessage: 'Could not save your comment right now. Please try again.',
+          successMessage: null
+        });
+      }
+
+      res.redirect('/comments?page=1&submitted=1');
+    }
+  );
+});
+
 module.exports = router;
-
-// var express = require('express');
-// var router = express.Router();
-
-// /* GET home page. */
-// router.get('/', function(req, res, next){
-//   try {
-//     req.db.query('SELECT * FROM todos;', (err, results) => {
-//       if (err) {
-//         console.error('Error fetching todos:', err);
-//         return res.status(500).send('Error fetching todos');
-//       }
-//       res.render('index', { title: 'My Simple TODO', todos: results });
-//     });
-//   } catch (error) {
-//     console.error('Error fetching items:', error);
-//     res.status(500).send('Error fetching items');
-//   }
-// });
-
-// router.post('/create', function (req, res, next) {
-//     const { task } = req.body;
-//     try {
-//       req.db.query('INSERT INTO todos (task) VALUES (?);', [task], (err, results) => {
-//         if (err) {
-//           console.error('Error adding todo:', err);
-//           return res.status(500).send('Error adding todo');
-//         }
-//         console.log('Todo added successfully:', results);
-//         // Redirect to the home page after adding
-//         res.redirect('/');
-//       });
-//     } catch (error) {
-//       console.error('Error adding todo:', error);
-//       res.status(500).send('Error adding todo');
-//     }
-// });
-
-// router.post('/delete', function (req, res, next) {
-//     const { id } = req.body;
-//     try {
-//       req.db.query('DELETE FROM todos WHERE id = ?;', [id], (err, results) => {
-//         if (err) {
-//           console.error('Error deleting todo:', err);
-//           return res.status(500).send('Error deleting todo');
-//         }
-//         console.log('Todo deleted successfully:', results);
-//         // Redirect to the home page after deletion
-//         res.redirect('/');
-//     });
-//     }catch (error) {
-//         console.error('Error deleting todo:', error);
-//         res.status(500).send('Error deleting todo:');
-//     }
-// });
-
-// module.exports = router;
