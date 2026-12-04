@@ -1,6 +1,6 @@
 # Downtown Donuts — CS208 Web Design Final Project
 
-A full-stack, multi-page web application prototype built for **Downtown Donuts**, a family-owned neighborhood donut and coffee shop serving the community since 1992. Built with **Node.js**, **Express**, **Pug**, **MySQL (`mysql2`)**, and **100% hand-written CSS** (no external CSS frameworks), the application includes a brand landing page, a full categorized menu, a company story page, and a database-backed customer comment wall with server-side pagination and input validation.
+A full-stack, multi-page web application prototype built for **Downtown Donuts**, a family-owned neighborhood donut and coffee shop serving the community since 1992. Built with **Node.js**, **Express**, **Pug**, **MySQL (`mysql2`)**, and **100% hand-written CSS**, the application includes a brand landing page, a full categorized menu, a company story page, and a database-backed customer comment wall with server-side pagination and input validation.
 
 ---
 
