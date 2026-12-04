@@ -98,3 +98,19 @@ Empty or Whitespace-Only Form Submissions:
 Invalid or Out-of-Bounds Pagination Parameters:
 
 - If a visitor navigates to comments higher than totalPages, GET /comments sanitizes the query parameter with parseInt, defaults invalid or < 1 values to page 1, and clamps values above totalPages to the final valid page.
+
+Database Connection or Query Failures:
+
+- If Mysql is stopped or req.db fails during a query, GET /comments and POST /comments catch the error, log diagnostic details to the server terminal, and render the page with HTTP 500 and a user-friendly status banner rather than crashing the Express process or exposing raw stack traces to the browser.
+
+## Challenges & Learnings
+
+## Citations
+
+- Google Fonts — Italianno and Montserrat web font stylesheets (https://fonts.google.com/)
+- Pug Template Documentation — Template inheritance (extends / block), iteration (each), conditionals, and automatic output escaping (https://pugjs.org/api/getting-started.html)
+- Express.js Official Documentation — Application routing, middleware setup, res.render(), and res.redirect() (https://expressjs.com/en/guide/routing.html)
+- MDN Web Docs — CSS Grid Layout, Flexbox, CSS Custom Properties (var()), inline SVG scaling, and accessible form labels / ARIA live regions (https://developer.mozilla.org/)
+
+
+
