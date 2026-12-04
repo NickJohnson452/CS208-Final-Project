@@ -45,25 +45,3 @@ block content
         a#order-ubereats.btn.btn-primary(href='https://www.ubereats.com', target='_blank', rel='noopener noreferrer') Order on UberEats
         a#order-doordash.btn.btn-secondary(href='https://www.doordash.com', target='_blank', rel='noopener noreferrer') Order on DoorDash
         a#order-grubhub.btn.btn-secondary(href='https://www.grubhub.com', target='_blank', rel='noopener noreferrer') Order on GrubHub
-
-//- block content
-//-   h1= title
-//-   p Welcome to #{title}
-//-   ol
-//-   each val in todos
-//-     li
-//-       span= val.task + ' - '
-//-       if val.completed > 0
-//-         span Completed
-//-       else
-//-         span Not Completed
-//-       form(method='POST' action='/delete')
-//-         input(type='hidden', name='id', value=val.id)
-//-         button(type='submit') Delete
-
-//-   hr
-//-   h2 Add a new task
-//-   form(method='POST' action='/create')
-//-     label(for='task') Task:
-//-     input(type='text', name='task', id='task', required)
-//-     button(type='submit') Create Task

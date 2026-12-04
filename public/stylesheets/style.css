@@ -1,4 +1,5 @@
 :root {
+  /* Core brand and neutral surface tokens */
   --color-dark-green: #10291D;
   --color-saffron: #F7C64A;
   --color-seasalt: #F7F7F7;
@@ -6,19 +7,24 @@
   --color-border: #D8DDD9;
   --color-ink: #1A1F1C;
   --color-black: #000000;
+  
+  /* Feedback banner tokens for form validation and submission */
   --color-error-bg: #FDECEA;
   --color-error-text: #8A1C13;
   --color-success-bg: #EAF6EE;
   --color-success-text: #1B5E2E;
 
+  /* Typefaces loaded via layout.pug*/
   --font-display: 'Italianno', Georgia, serif;
   --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
 
+  /* Shared border and max page width */
   --radius-sm: 6px;
   --radius-md: 12px;
   --container-max: 1120px;
 }
 
+/* Include padding and borders inside element width/height calculations */
 *,
 *::before,
 *::after {
@@ -29,6 +35,7 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Base page typography and Seasalt background */
 body {
   margin: 0;
   font-family: var(--font-sans);
@@ -38,6 +45,7 @@ body {
   background-color: var(--color-seasalt);
 }
 
+/* Prevent SVGs and images from overflowing narrow containers */
 img,
 svg {
   display: block;
@@ -48,12 +56,13 @@ a {
   color: inherit;
 }
 
+/* Visible keyboard focus ring for accessibility */
 :focus-visible {
   outline: 3px solid var(--color-saffron);
   outline-offset: 2px;
 }
 
-/* Skip link for keyboard users */
+/* Skip link: hidden off-screen until focused with Tab */
 .skip-link {
   position: absolute;
   left: -9999px;
@@ -66,12 +75,14 @@ a {
   text-decoration: none;
 }
 
+/* Bring skip link into view when tabbed to */
 .skip-link:focus {
   left: 12px;
   top: 12px;
   border-radius: var(--radius-sm);
 }
 
+/* Centered content wrapper used across sections */
 .container {
   width: 100%;
   max-width: var(--container-max);
@@ -87,6 +98,7 @@ a {
   text-decoration: none;
 }
 
+/* Brand Logo Variants */
 .brand-logo--dark-bg {
   color: var(--color-saffron);
 }
@@ -160,6 +172,7 @@ a {
   color: var(--color-saffron);
 }
 
+/* Highlights whichever route is currently active */
 .nav-link.is-active {
   background-color: var(--color-saffron);
   color: var(--color-black);
@@ -175,11 +188,13 @@ a {
   padding: 64px 0;
 }
 
+/* Dark Green band for heroes and callout strips */
 .section--dark {
   background-color: var(--color-dark-green);
   color: var(--color-seasalt);
 }
 
+/* Subtle alternating band for visual separation */
 .section--alt {
   background-color: #EFEFEF;
 }
@@ -199,6 +214,7 @@ a {
   margin: 0 0 12px;
 }
 
+/* Short Saffron accent bar under section headings */
 .saffron-rule {
   width: 72px;
   height: 3px;
@@ -212,7 +228,7 @@ a {
   font-size: 0.88rem;
 }
 
-/* Buttons */
+/* Buttons (solid Saffron primary, light/dark outlines, and disabled state) */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -266,7 +282,7 @@ a {
   cursor: not-allowed;
 }
 
-/* Footer */
+/* Footer (3-column layout on desktop, stacked in mobile breakpoint below) */
 .site-footer {
   background-color: var(--color-dark-green);
   color: var(--color-seasalt);
@@ -327,7 +343,7 @@ a {
   margin: 0;
 }
 
-/* Comments Page */
+/* Comments Page: form column on left, comment feed & pagination on right */
 .comments-layout {
   display: grid;
   grid-template-columns: 1fr 1.45fr;
@@ -372,6 +388,7 @@ a {
   min-height: 110px;
 }
 
+/* Validation and submission status banners */
 .alert-banner {
   padding: 12px 16px;
   border-radius: var(--radius-sm);
@@ -452,6 +469,7 @@ a {
   color: var(--color-ink);
 }
 
+/* Shown when the comments table has zero rows */
 .empty-state {
   background-color: var(--color-white);
   border: 1px solid var(--color-border);
@@ -460,6 +478,7 @@ a {
   color: var(--color-muted);
 }
 
+/* Pagination bar for switching between pages of comments */
 .pagination-nav {
   margin-top: 24px;
   display: flex;
@@ -476,6 +495,7 @@ a {
 }
 
 /* Responsive Breakpoints */
+/* Tablet / small laptop: stack header items and multi-column grids */
 @media (max-width: 820px) {
   .header-inner {
     flex-direction: column;
@@ -486,6 +506,7 @@ a {
     grid-template-columns: 1fr;
   }
 
+  /* Collapse two-column comments layout into a single column on smaller screens */
   .comments-layout {
   display: grid;
   grid-template-columns: 1fr 1.45fr;
@@ -494,6 +515,7 @@ a {
 }
 }
 
+/* Small phones: tighten nav spacing and link text slightly */
 @media (max-width: 520px) {
   .nav-list {
     width: 100%;

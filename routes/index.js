@@ -1,6 +1,8 @@
+// Load Express and create a modular router for Downtown Donuts pages and comments
 const express = require('express');
 const router = express.Router();
 
+// Structured menu data passed to the landing page (featured items) and full menu view
 const menuData = {
   donuts: [
     { name: 'Classic Glazed', description: 'Our legendary original – light, fluffy, and perfectly glazed', price: '$2.50' },
@@ -42,6 +44,7 @@ const menuData = {
 
 /* GET Landing Page */
 router.get('/', (req, res) => {
+  // Pass only the first 3 donuts as morning favorites on the home page
   res.render('index', {
     title: 'Home',
     activePage: 'home',
@@ -51,6 +54,7 @@ router.get('/', (req, res) => {
 
 /* GET Menu Page */
 router.get('/menu', (req, res) => {
+  // Pass all menu categories to views/menu.pug
   res.render('menu', {
     title: 'Menu',
     activePage: 'menu',
@@ -60,19 +64,23 @@ router.get('/menu', (req, res) => {
 
 /* GET About Us Page */
 router.get('/about', (req, res) => {
+  // Render the static story and highlights page
   res.render('about', {
     title: 'About Us',
     activePage: 'about'
   });
 });
 
+// Number of customer comments displayed per page on /comments
 const COMMENTS_PER_PAGE = 10;
 
 /* GET Customer Comments Page */
 router.get('/comments', (req, res) => {
+  // Parse the requested ?page= query parameter and default invalid/low values to page 1 
   const requestedPage = parseInt(req.query.page, 10);
   const currentPage = Number.isNaN(requestedPage) || requestedPage < 1 ? 1 : requestedPage;
 
+  // Guard against missing database connection middleware
   if (!req.db || typeof req.db.query !== 'function') {
     return res.status(500).render('comments', {
       title: 'Comments',
@@ -87,6 +95,7 @@ router.get('/comments', (req, res) => {
     });
   }
 
+  // First count total rows so we know how many pages exist
   req.db.query('SELECT COUNT(*) AS total FROM comments', (countErr, countRows) => {
     if (countErr) {
       console.error('Error counting comments:', countErr);
@@ -103,11 +112,13 @@ router.get('/comments', (req, res) => {
       });
     }
 
+    // Clamp safePage to totalPages and compute the SQL OFFSET for this page
     const totalComments = countRows && countRows[0] ? countRows[0].total : 0;
     const totalPages = Math.max(1, Math.ceil(totalComments / COMMENTS_PER_PAGE));
     const safePage = Math.min(currentPage, totalPages);
     const offset = (safePage - 1) * COMMENTS_PER_PAGE;
 
+    // Fetch only the comments for the current page, newest first
     req.db.query(
       'SELECT id, author_name, comment_text, created_at FROM comments ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?',
       [COMMENTS_PER_PAGE, offset],
@@ -127,6 +138,7 @@ router.get('/comments', (req, res) => {
           });
         }
 
+        // Render comments page along with pagination state and optional confirmation banner
         res.render('comments', {
           title: 'Comments',
           activePage: 'comments',
@@ -145,9 +157,11 @@ router.get('/comments', (req, res) => {
 
 /* POST New Customer Comment */
 router.post('/comments', (req, res) => {
+  // Trim leading/trailing whitespace from submitted fields
   const authorName = typeof req.body.author_name === 'string' ? req.body.author_name.trim() : '';
   const commentText = typeof req.body.comment_text === 'string' ? req.body.comment_text.trim() : '';
 
+  // Reject empty or whitespace-only submissions
   if (!authorName || !commentText) {
     return res.status(400).render('comments', {
       title: 'Comments',
@@ -162,6 +176,7 @@ router.post('/comments', (req, res) => {
     });
   }
 
+  // Enforce VARCHAR(80) and VARCHAR(500) column limits before querying MySQL
   if (authorName.length > 80 || commentText.length > 500) {
     return res.status(400).render('comments', {
       title: 'Comments',
@@ -176,6 +191,7 @@ router.post('/comments', (req, res) => {
     });
   }
 
+  // Verify database handle is available before inserting
   if (!req.db || typeof req.db.query !== 'function') {
     return res.status(500).render('comments', {
       title: 'Comments',
@@ -190,6 +206,7 @@ router.post('/comments', (req, res) => {
     });
   }
 
+  // Insert the validated comment using parameterized placeholders to prevent SQL injection
   req.db.query(
     'INSERT INTO comments (author_name, comment_text) VALUES (?, ?)',
     [authorName, commentText],
@@ -209,6 +226,7 @@ router.post('/comments', (req, res) => {
         });
       }
 
+      // Redirect back to page 1 so the newly posted comment appears at the top
       res.redirect('/comments?page=1&submitted=1');
     }
   );
