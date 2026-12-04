@@ -1,0 +1,75 @@
+extends layout
+
+block content
+  section.page-header.section-dark
+    .container
+      p.eyebrow Community Board
+      h1.section-heading Customer Comments
+      hr.saffron-rule
+      p.section-lead Share your favorite donut, coffee pairing, or morning visit with Downtown Donuts.
+
+  section.page-section
+    .container.comments-layout
+      .comment-form-card
+        h2.section-heading Leave a Comment
+        hr.saffron-rule
+        p.section-lead Have a favorite glaze or morning memory? Post a note for fellow visitors.
+
+        if errorMessage
+          .alert-banner.alert-error(role='alert')
+            p= errorMessage
+
+        if successMessage
+          .alert-banner.alert-success(role='status')
+            p= successMessage
+
+        form.comment-form(action='/comments', method='POST')
+          .form-group
+            label.form-label(for='author_name') Your Name
+            input#author_name.form-input(
+              type='text',
+              name='author_name',
+              maxlength='80',
+              required,
+              value=formData && formData.author_name ? formData.author_name : '',
+              placeholder='e.g., Maya Lin'
+            )
+
+          .form-group
+            label.form-label(for='comment_text') Your Comment
+            textarea#comment_text.form-textarea(
+              name='comment_text',
+              rows='4',
+              maxlength='500',
+              required,
+              placeholder='Tell us what you loved...'
+            )= formData && formData.comment_text ? formData.comment_text : ''
+
+          button.btn.btn-primary(type='submit') Post Comment
+
+      .comments-feed
+        .comments-header
+          h2.section-heading Recent Notes
+          if totalComments > 0
+            p.comments-count Page #{currentPage} of #{totalPages} (#{totalComments} total)
+
+        if comments && comments.length > 0
+          ul.comment-list
+            each item in comments
+              li.comment-card
+                .comment-meta
+                  strong.comment-author= item.author_name
+                  if item.created_at
+                    time.comment-date(datetime=item.created_at)= new Date(item.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                p.comment-body= item.comment_text
+        else
+          .empty-state
+            p No comments to display yet. Be the first to share your thoughts!
+
+        if totalPages > 1
+          nav.pagination-nav(aria-label='Comments Pagination')
+            if currentPage > 1
+              a.btn.btn-outline-dark(href=`/comments?page=${currentPage - 1}`) Previous
+            span.pagination-status Page #{currentPage} of #{totalPages}
+            if currentPage < totalPages
+              a.btn.btn-outline-dark(href=`/comments?page=${currentPage + 1}`) Next
