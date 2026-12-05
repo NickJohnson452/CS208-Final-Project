@@ -93,17 +93,41 @@ The client brief specified a four-color brand palette: Dark Green (#10291D), Saf
 
 Empty or Whitespace-Only Form Submissions:
 
-- In POST/comments, both author_name and comment_text are added with .trim() before validation. If a user submits blank fields or only spaces, the route rejects the request, renders a visible error banner explaining what is missing, and repopulates the form so the user does not have to retype their entry.
+- In `POST /comments`, both `author_name` and `comment_text` are normalized with `.trim()` before checking for empty values. If a visitor submits only spaces, tabs, or newlines in either field, `.trim()` reduces the input to 
+an empty string (`""`), the server rejects the submission with HTTP `400`, renders a friendly `role="alert"` error message asking for both a name and a comment, and preserves the submitted values in `formData`.
 
-Invalid or Out-of-Bounds Pagination Parameters:
 
-- If a visitor navigates to comments higher than totalPages, GET /comments sanitizes the query parameter with parseInt, defaults invalid or < 1 values to page 1, and clamps values above totalPages to the final valid page.
+Unreachable Server or Database / API Failure:
 
-Database Connection or Query Failures:
+- If the MySQL database is unreachable, `req.db` is unavailable, or a `COUNT` / `SELECT` / `INSERT` returns an error, the route handlers in `routes/index.js` catch the error, log it to the server console, and render 
+`views/comments.pug` with an appropriate HTTP status (`500`) and a clear, alert banner rather than crashing the express server or exposing raw stack traces. If the Express server itself is unrechable or the network 
+conection drops, the browser displays a standard connection error without breaking the rest of the application.
 
-- If Mysql is stopped or req.db fails during a query, GET /comments and POST /comments catch the error, log diagnostic details to the server terminal, and render the page with HTTP 500 and a user-friendly status banner rather than crashing the Express process or exposing raw stack traces to the browser.
+Extremely Long Input (e.g., 10,000 Characters):
+
+- The form fields in `views/comments.pug` include client-side `maxlength` constraints `maxlength="80"` for `author_name` and `maxlength="500"` for `comment_text`, and `POST /comments` also checks `authorName.length > 80 ||  
+commentText.length > 500 `on the server before running` INSERT INTO comments `. If someone bypasses browser limits or submits a 10,000-character payload, the server blocks it with HTTP` 400`, displays a clear length-limit 
+error message, and prevents MySQL from throwing a error or storing oversized strings.
+
+Rapid Double-Clicks on the Submit Button:
+
+- In `POST /comments`, valid submissions follow the Post/Redirect/Get pattern (`res.redirect('/comments?page=1&submitted=1')`), which helps prevent duplicate form resubmisions when the user refreshes the resulting page. You 
+can further strengthen rapid double-click protection in `views/comments.pug` (or with a small script in `public/javascripts/`) by disabling the submit button and changing its label on `submit` so a second click cannot fire 
+before the request completes and if you want to prevent identical back-to-back database entries during quick testing, you can also check for an identicl recent comments or add appropriate database constraints.
+
+
 
 ## Challenges & Learnings
+
+Creating a comments table: 
+
+- Problem: I strugled with initializing a comments table and creating a table through the terminal with the command promts
+- Solution: The way I solved the problem was following the structure of the original table provided with the example code. Doing so has helped me with a lot of the process
+
+Getting the layout of the comments page correct:
+
+- Problem: Making the boxes of the name and comments fit in the apropriate place.
+- Solution: I structured the page around a two-column `.comments-layout` grid and placed the name input, comment textarea, and submit button inside a dedicated `.comment-form-card` container.
 
 ## Citations
 
